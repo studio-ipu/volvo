@@ -108,8 +108,9 @@
     <section class="section contact-section" id="contact">
       <h2>Contact me</h2>
       <p class="contact-intro">Want to see the car or book a test drive? Send a message — I’ll reply by email.</p>
-      <form name="contact" class="contact-form" method="POST" action="/thank-you.html" netlify netlify-honeypot="bot-field">
+      <form name="contact" class="contact-form" method="POST" action="/sent.html" data-netlify="true" netlify netlify-honeypot="bot-field">
         <input type="hidden" name="form-name" value="contact">
+        <input type="hidden" name="page-lang" value="en">
         <p class="visually-hidden" aria-hidden="true">
           <label>Don’t fill this out: <input name="bot-field" type="text" tabindex="-1" autocomplete="off"></label>
         </p>

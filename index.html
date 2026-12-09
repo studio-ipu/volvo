@@ -54,8 +54,9 @@
   </footer>
 
   <!-- Hidden form so Netlify detects fields on deploy (required for drag-and-drop). -->
-  <form name="contact" netlify netlify-honeypot="bot-field" hidden>
+  <form name="contact" action="/sent.html" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
     <input type="hidden" name="form-name" value="contact">
+    <input type="hidden" name="page-lang" value="">
     <input type="text" name="name">
     <input type="email" name="email">
     <input type="tel" name="phone">

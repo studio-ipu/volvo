@@ -19,8 +19,8 @@ Email: **volvotogo@gmail.com** — status must be **Confirmed** (click the link 
 
 ## Test
 
-1. Open your live site → **en.html** → submit a test message  
-2. You should land on **thank-you.html** (DE: **danke.html**)  
+1. Open **en.html** and **de.html** and submit a test on each  
+2. Both should land on **sent.html** (same `action` — required when both use form name `contact`)  
 3. Netlify → **Forms** → **contact** → new **Submission**  
 4. Then check **volvotogo@gmail.com** (and spam)
 
