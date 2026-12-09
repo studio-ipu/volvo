@@ -53,12 +53,12 @@
     <p>TÜV until June 2028</p>
   </footer>
 
-  <!-- Lets Netlify detect the form when you deploy (not shown to visitors). -->
-  <form name="volvo-contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
-    <input type="hidden" name="form-name" value="volvo-contact">
-    <input name="full-name" type="text">
-    <input name="email" type="email">
-    <input name="phone" type="tel">
+  <!-- Hidden form so Netlify detects fields on deploy (required for drag-and-drop). -->
+  <form name="contact" netlify netlify-honeypot="bot-field" hidden>
+    <input type="hidden" name="form-name" value="contact">
+    <input type="text" name="name">
+    <input type="email" name="email">
+    <input type="tel" name="phone">
     <textarea name="message"></textarea>
   </form>
 </body>

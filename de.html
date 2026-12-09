@@ -106,14 +106,14 @@
     <section class="section contact-section" id="contact">
       <h2>Kontakt</h2>
       <p class="contact-intro">Auto ansehen oder Probefahrt? Schreiben Sie mir — ich antworte per E-Mail.</p>
-      <form id="contact-form" name="volvo-contact" class="contact-form" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-        <input type="hidden" name="form-name" value="volvo-contact">
+      <form name="contact" class="contact-form" method="POST" action="/danke.html" netlify netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="contact">
         <p class="visually-hidden" aria-hidden="true">
-          <label>Nicht ausfüllen: <input name="bot-field"></label>
+          <label>Nicht ausfüllen: <input name="bot-field" type="text" tabindex="-1" autocomplete="off"></label>
         </p>
         <div class="form-field">
-          <label for="full-name">Ihr Name</label>
-          <input type="text" id="full-name" name="full-name" required autocomplete="name">
+          <label for="name">Ihr Name</label>
+          <input type="text" id="name" name="name" required autocomplete="name">
         </div>
         <div class="form-field">
           <label for="email">Ihre E-Mail</label>
@@ -128,7 +128,6 @@
           <textarea id="message" name="message" required placeholder="Wann möchten Sie das Auto ansehen?"></textarea>
         </div>
         <button type="submit" class="btn-submit">Nachricht senden</button>
-        <p id="form-status" class="form-status" hidden role="status"></p>
       </form>
       <p class="contact-email-fallback">Oder direkt per E-Mail: <a href="mailto:volvotogo@gmail.com">volvotogo@gmail.com</a></p>
     </section>
@@ -150,7 +149,6 @@
   <script src="js/preview-gallery-override.js"></script>
   <script src="js/build-gallery.js"></script>
   <script src="js/gallery.js"></script>
-  <script src="js/contact-form.js"></script>
   <script>
     if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
       document.body.classList.add("is-local");
