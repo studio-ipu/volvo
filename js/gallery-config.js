@@ -1,0 +1,33 @@
+/**
+ * Photos shown in the gallery.
+ */
+window.GALLERY_IMAGES = [
+  "IMG_4183.jpeg",
+  "IMG_4187.jpeg",
+  "IMG_4189.jpeg",
+  "IMG_4192.jpeg",
+  "IMG_4193.jpeg",
+  "IMG_4195.jpeg",
+  "IMG_4197.jpeg",
+  "IMG_4198.jpeg",
+  "IMG_4199.jpeg",
+  "IMG_4200.jpeg",
+  "IMG_4201.jpeg",
+  "IMG_4202.jpeg",
+  "IMG_4203.jpeg",
+  "IMG_4204.jpeg",
+  "IMG_4206.jpeg",
+  "IMG_4207.jpeg",
+  "IMG_4208.jpeg",
+  "IMG_4209.jpeg",
+  "IMG_4210.jpeg",
+  "IMG_4211.jpeg",
+  "IMG_4212.jpeg",
+  "IMG_4213.jpeg",
+  "IMG_4216.jpeg",
+  "IMG_4217.jpeg",
+  "IMG_4218.jpeg",
+  "IMG_4223.jpeg",
+  "IMG_4225.jpeg",
+  "IMG_4226.jpeg",
+];

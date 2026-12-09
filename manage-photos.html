@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage gallery photos</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .manage-wrap { max-width: 960px; margin: 0 auto; padding: 1.25rem; }
+    .manage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .manage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 0.75rem;
+    }
+    .manage-item {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--surface);
+      transition: border-color 0.15s, opacity 0.15s;
+    }
+    .manage-item.is-off {
+      opacity: 0.45;
+      border-color: #f0d0d0;
+    }
+    .manage-item.is-off img {
+      filter: grayscale(0.6);
+    }
+    .manage-item img {
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      width: 100%;
+    }
+    .manage-item figcaption {
+      font-size: 0.75rem;
+      padding: 0.4rem 0.5rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+    .manage-item.is-off figcaption span:last-child { color: #b42318; }
+    .manage-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .btn-secondary {
+      font: inherit;
+      font-weight: 600;
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: #fef2f2;
+      border-color: #fecdca;
+      color: #b42318;
+    }
+  </style>
+</head>
+<body>
+  <div class="manage-wrap">
+    <p><a href="en.html">← Back to listing</a></p>
+    <h1>Choose photos for the website</h1>
+    <p class="contact-intro">Tap a photo to <strong>hide</strong> or <strong>show</strong> it on the English and German pages. Hidden photos stay in the <code>pictures/</code> folder until you delete them with the script below.</p>
+
+    <div class="manage-toolbar">
+      <p id="count-label"><strong>0</strong> photos visible</p>
+      <div class="manage-actions">
+        <button type="button" class="btn-secondary" id="btn-all">Show all</button>
+        <button type="button" class="btn-secondary" id="btn-none">Hide all</button>
+        <button type="button" class="btn-submit" id="btn-save">Save &amp; update site</button>
+      </div>
+    </div>
+
+    <div class="manage-grid" id="grid"></div>
+
+    <section class="section" style="margin-top: 2rem;">
+      <h2>Delete files from disk (optional)</h2>
+      <p>After saving, run in Terminal from the <code>Volvo add</code> folder:</p>
+      <pre style="background:var(--bg);padding:1rem;border-radius:10px;overflow:auto;font-size:0.85rem;">python3 scripts/sync-pictures.py --delete</pre>
+      <p class="contact-intro">This removes JPEG files that are <em>not</em> in your saved gallery list. Run without <code>--delete</code> first to preview.</p>
+    </section>
+  </div>
+
+  <script src="js/gallery-config.js"></script>
+  <script>
+    const STORAGE_KEY = "volvo_gallery_selection_v1";
+    const allFiles = [...window.GALLERY_IMAGES];
+    let visible = new Set(allFiles);
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (Array.isArray(saved) && saved.length) visible = new Set(saved);
+    } catch { /* use default */ }
+
+    const grid = document.getElementById("grid");
+    const countLabel = document.getElementById("count-label");
+
+    function updateCount() {
+      countLabel.innerHTML = "<strong>" + visible.size + "</strong> photos visible · " +
+        (allFiles.length - visible.size) + " hidden";
+    }
+
+    function render() {
+      grid.innerHTML = "";
+      allFiles.forEach((file) => {
+        const on = visible.has(file);
+        const fig = document.createElement("figure");
+        fig.className = "manage-item" + (on ? "" : " is-off");
+        fig.innerHTML =
+          '<img src="pictures/' + file + '" alt="">' +
+          "<figcaption><span>" + file.replace(".jpeg", "") + "</span><span>" + (on ? "ON" : "OFF") + "</span></figcaption>";
+        fig.addEventListener("click", () => {
+          if (visible.has(file)) visible.delete(file);
+          else visible.add(file);
+          render();
+          saveLocal();
+        });
+        grid.appendChild(fig);
+      });
+      updateCount();
+    }
+
+    function saveLocal() {
+      const list = allFiles.filter((f) => visible.has(f));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function buildConfigJs(list) {
+      const lines = list.map((f) => '  "' + f + '",').join("\n");
+      return (
+        "/**\n * Photos shown in the gallery. Edited via manage-photos.html\n */\n" +
+        "window.GALLERY_IMAGES = [\n" + lines + "\n];\n"
+      );
+    }
+
+    async function saveToSite() {
+      const list = allFiles.filter((f) => visible.has(f));
+      if (!list.length) {
+        alert("Keep at least one photo visible.");
+        return;
+      }
+      const js = buildConfigJs(list);
+      saveLocal();
+
+      try {
+        const res = await fetch("/api/gallery", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ images: list }),
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          alert("Saved! " + data.count + " photos on the site. Open en.html to check.");
+          return;
+        }
+      } catch {
+        /* fall through to download */
+      }
+
+      if ("showSaveFilePicker" in window) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: "gallery-config.js",
+            types: [{ description: "JavaScript", accept: { "text/javascript": [".js"] } }],
+          });
+          const w = await handle.createWritable();
+          await w.write(js);
+          await w.close();
+          alert("Saved! Copy the file to js/gallery-config.js in this folder, then refresh en.html.");
+          return;
+        } catch (e) {
+          if (e.name === "AbortError") return;
+        }
+      }
+
+      const blob = new Blob([js], { type: "text/javascript" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "gallery-config.js";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      alert(
+        "Downloaded gallery-config.js — move it to js/gallery-config.js (replace the old file), then refresh the listing page."
+      );
+    }
+
+    document.getElementById("btn-all").onclick = () => {
+      visible = new Set(allFiles);
+      saveLocal();
+      render();
+    };
+    document.getElementById("btn-none").onclick = () => {
+      visible.clear();
+      visible.add(allFiles[0]);
+      saveLocal();
+      render();
+    };
+    document.getElementById("btn-save").onclick = saveToSite;
+
+    render();
+  </script>
+</body>
+</html>
