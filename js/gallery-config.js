@@ -2,7 +2,7 @@
  * Photos shown in the gallery.
  */
 window.GALLERY_IMAGES = [
-  "IMG_4183.jpeg",
+  "IMG_4184.jpeg",
   "IMG_4187.jpeg",
   "IMG_4189.jpeg",
   "IMG_4192.jpeg",
